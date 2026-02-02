@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# uv
+.uv/
+# uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# Data
+data/raw/*.pdf
+data/cached/**/*
+!data/cached/.gitkeep
+data/chroma_db/**/*
+!data/chroma_db/.gitkeep
+data/experiments/**/*
+!data/experiments/.gitkeep
+
+# Logs
+logs/*.log
+!logs/.gitkeep
+
+# Models
+models/**/*
+!models/.gitkeep
+
+# Notebooks
+notebooks/*.ipynb
+notebooks/.ipynb_checkpoints/
+!notebooks/.gitkeep
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# Chainlit
+# .chainlit/
+.files/

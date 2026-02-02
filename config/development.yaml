@@ -1,0 +1,117 @@
+# Development Environment Configuration - OPTIMIZED FOR CHAPTER TEACHING
+# Educational Dialogue System
+
+# ============================================================
+# APPLICATION
+# ============================================================
+app:
+  name: "Educational Dialogue System"
+  version: "0.1.0"
+  environment: "development"
+  debug: true
+
+# ============================================================
+# LOGGING
+# ============================================================
+logging:
+  level: "DEBUG"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  rotation: "10 MB"
+  retention: "1 week"
+  log_dir: "./logs"
+
+# ============================================================
+# PATHS
+# ============================================================
+paths:
+  pdf_source: "./data/raw"
+  docling_cache: "./data/cached/docling_json"
+  markdown_cache: "./data/cached/docling_markdown"
+  vector_db: "./data/chroma_db"
+  evaluation: "./data/evaluation"
+  experiments: "./data/experiments"
+
+# ============================================================
+# PDF PROCESSING - WINNER: PDFPlumber
+# ============================================================
+pdf:
+  parser: "pdfplumber"
+  chunk_size: 1000
+  chunk_overlap: 200
+  chunk_strategy: "sentence"
+
+# ============================================================
+# EMBEDDING MODEL - WINNER: nomic-embed-text
+# ============================================================
+embedding:
+  provider: "ollama"
+  model: "nomic-embed-text"
+  dimension: 768
+  batch_size: 32
+  max_context_length: 8192
+
+# ============================================================
+# LLM MODEL - WINNER: Llama 3.1 8B
+# ============================================================
+llm:
+  provider: "ollama"
+  model: "llama3.1:8b"
+  base_url: "http://localhost:11434"
+  temperature: 0.7
+  max_tokens: 2048  # PRZYWRÓCONE do 2048 (było 4096 - powodowało problemy)
+  top_p: 0.9
+  timeout: 180  # ZWIĘKSZONE z 120s - dla dłuższych generacji
+  max_retries: 3
+
+# ============================================================
+# VECTOR STORE (ChromaDB)
+# ============================================================
+vector_store:
+  type: "chromadb"
+  collection_name: "polish_history_docs"
+  distance_metric: "cosine"
+  persist_directory: "./data/chroma_db"
+
+# ============================================================
+# RETRIEVAL (RAG)
+# ============================================================
+retrieval:
+  top_k: 10  # Rozsądna wartość - nie za dużo, nie za mało
+  similarity_threshold: 0.6  # Umiarkowanie restrykcyjne
+  reranking: false
+  hybrid_search: false
+
+# ============================================================
+# PROMPTS
+# ============================================================
+prompts:
+  system_prompt_path: "./src/assets/prompts/teacher_socratic.txt"
+  teaching_mode: "socratic"
+  language: "polish"
+  safety_guidelines_path: "./src/assets/prompts/safety_guidelines.txt"
+
+# ============================================================
+# SECURITY
+# ============================================================
+security:
+  enable_prompt_injection_defense: true
+  max_input_length: 4096
+  allowed_file_types: [".pdf"]
+  enable_content_filtering: true
+
+# ============================================================
+# PERFORMANCE
+# ============================================================
+performance:
+  enable_semantic_cache: true
+  cache_similarity_threshold: 0.95
+  batch_size: 10
+  max_concurrent_requests: 5
+
+# ============================================================
+# EVALUATION
+# ============================================================
+evaluation:
+  metrics: ["faithfulness", "context_precision", "answer_relevancy"]
+  ground_truth_path: "./data/evaluation/ground_truth.jsonl"
+  test_cases_path: "./data/evaluation/manual_test_cases.yaml"

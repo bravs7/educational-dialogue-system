@@ -1,0 +1,292 @@
+# ============================================================
+# BENCHMARK CONFIGURATION
+# Educational Dialogue System - Performance Testing
+# Updated: 15 LLM Models + Polish Bielik 🇵🇱
+# Updated: 6 Thinking Models (3 TRUE + 3 Baseline)
+# ============================================================
+
+# Output directory
+output:
+  base_dir: "./data/experiments/benchmarks"
+  save_full_responses: true
+  save_timestamps: true
+  
+# Ollama connection
+ollama:
+  host: "http://localhost:11434"
+  timeout: 180  # seconds
+  retry_attempts: 3
+  
+# ============================================================
+# BENCHMARK CONFIGURATION
+# ============================================================
+
+# ... (sekcja output i ollama bez zmian) ...
+
+# ============================================================
+# LLM BENCHMARK - 15 MODELS
+# ============================================================
+llm_benchmark:
+  enabled: true
+  
+  models:
+    tier_s_international:
+      - "llama3.1:8b"
+      - "mistral-nemo:12b"
+      - "qwen2.5:7b"
+      - "qwen2.5:14b"
+    
+    tier_s_polish:
+      # ✅ POPRAWKA: Pełne nazwy zgodne z Ollama
+      - "SpeakLeash/bielik-11b-v2.2-instruct:Q4_K_M"
+      - "SpeakLeash/bielik-7b-instruct-v0.1-gguf:Q4_K_M"
+    
+    tier_a_excellent:
+      - "gemma2:9b"
+      - "phi4:14b"
+    
+    tier_b_fast:
+      - "llama3.2:3b"
+      - "mistral:7b"
+    
+    tier_b_specialized:
+      - "openchat:7b"
+      - "aya:8b"
+    
+    tier_c_experimental:
+      - "neural-chat:7b"
+      - "solar:10.7b"       # ✅ Jest OK
+      - "zephyr:7b-beta"    # ✅ Jest OK
+  
+  # Test prompts - POLISH educational content
+  prompts:
+    - id: "basic_fact"
+      difficulty: "easy"
+      query: "Kiedy Polska przyjęła chrzest?"
+      expected_keywords: ["966"]
+      
+    - id: "complex_reasoning"
+      difficulty: "medium"
+      query: "Jakie były konsekwencje chrztu Polski dla rozwoju państwa?"
+      expected_keywords: ["kultura", "Europa", "polityka"]
+      
+    - id: "teaching_socratic"
+      difficulty: "hard"
+      query: "Pomóż mi zrozumieć, dlaczego Mieszko I podjął decyzję o przyjęciu chrztu."
+      expected_style: "pytania naprowadzające"
+  
+  # Generation parameters
+  generation:
+    temperature: 0.7
+    max_tokens: 512
+    top_p: 0.9
+  
+# ============================================================
+# THINKING MODELS BENCHMARK - 6 MODELS
+# ============================================================
+thinking_benchmark:
+  enabled: true
+  
+  # 3 TRUE Reasoning + 3 Baseline with CoT
+  true_reasoning_models:
+    - "deepseek-r1:8b"       # DeepSeek R1 8B
+    - "deepseek-r1:14b"      # DeepSeek R1 14B (Q4)
+    - "deepseek-r1:32b"      # DeepSeek R1 32B (Q4, risky!)
+  
+  baseline_models_with_cot:
+    - "llama3.1:8b"
+    - "qwen2.5:7b"
+    # ✅ POPRAWKA: Pełna nazwa Bielika
+    - "SpeakLeash/bielik-11b-v2.2-instruct:Q4_K_M"
+  
+  prompts:
+    - id: "historical_chain"
+      query: "Wyjaśnij krok po kroku, jak chrzest Polski wpłynął na późniejsze wydarzenia historyczne, aż do rozbiorów. Pokazuj swój proces myślowy."
+      
+    - id: "cause_effect"
+      query: "Przeanalizuj przyczyny i skutki przyjęcia chrztu przez Mieszka I. Rozważ wszystkie aspekty. Myśl na głos."
+      
+    - id: "socratic_teaching"
+      query: "Jestem uczniem klasy 7. Pomóż mi zrozumieć, dlaczego chrzest Polski był ważny. Zadawaj pytania naprowadzające."
+  
+  generation:
+    temperature: 0.7
+    max_tokens: 2048  # More for thinking
+  
+# ============================================================
+# EMBEDDING BENCHMARK
+# ============================================================
+embedding_benchmark:
+  enabled: true
+  
+  models:
+    primary:
+      - "nomic-embed-text"      # 768D, Winner
+      - "mxbai-embed-large"     # 1024D
+      - "bge-m3"                # Multilingual
+    
+    alternative:
+      - "all-minilm"            # Fallback
+      - "snowflake-arctic-embed"
+  
+  test_texts:
+    - id: "short"
+      text: "Polska przyjęła chrzest w 966 roku."
+      
+    - id: "medium"
+      text: "Chrzest Polski w 966 roku był kluczowym wydarzeniem w historii państwa polskiego."
+      
+    - id: "long"
+      text: "Historia Polski sięga X wieku, kiedy to księstwo Mieszka I zostało ochrzczone w 966 roku."
+  
+  similarity_pairs:
+    - text1: "Mieszko I przyjął chrzest w 966 roku."
+      text2: "W roku 966 książę Mieszko I został ochrzczony."
+      expected: "high"
+      
+    - text1: "Chrzest Polski nastąpił w X wieku."
+      text2: "Powstanie warszawskie miało miejsce w 1944 roku."
+      expected: "low"
+  
+# ============================================================
+# RAG PIPELINE BENCHMARK
+# ============================================================
+rag_benchmark:
+  enabled: true
+  
+  # 4 configurations (+ POLISH!)
+  configs:
+    balanced:
+      name: "Balanced (Best Overall)"
+      embedding: "nomic-embed-text"
+      llm: "llama3.1:8b"
+      top_k: 5
+      similarity_threshold: 0.7
+    
+    fast:
+      name: "Fast (Low Latency)"
+      embedding: "nomic-embed-text"
+      llm: "qwen2.5:7b"
+      top_k: 3
+      similarity_threshold: 0.5
+    
+    quality:
+      name: "Quality (High Precision)"
+      embedding: "mxbai-embed-large"
+      llm: "mistral-nemo:12b"
+      top_k: 10
+      similarity_threshold: 0.9
+    
+    polish:
+      name: "POLSKI (Bielik 🇵🇱)"
+      embedding: "nomic-embed-text"
+      # ✅ POPRAWKA: Pełna nazwa Bielika dla RAG
+      llm: "SpeakLeash/bielik-11b-v2.2-instruct:Q4_K_M"
+      top_k: 5
+      similarity_threshold: 0.7
+  
+  queries:
+    - id: "q1_basic"
+      query: "Kiedy Polska przyjęła chrzest?"
+      expected_contains: ["966"]
+      
+    - id: "q2_who"
+      query: "Kto był pierwszym królem Polski?"
+      expected_contains: ["Bolesław", "Chrobry"]
+      
+    - id: "q3_complex"
+      query: "Jakie były konsekwencje chrztu Polski?"
+      expected_contains: ["kultura", "Europa"]
+  
+  metrics:
+    measure_retrieval_time: true
+    measure_generation_time: true
+    check_faithfulness: true
+    check_relevance: true
+  
+# ============================================================
+# PDF PARSER BENCHMARK
+# ============================================================
+pdf_benchmark:
+  enabled: true
+  
+  test_file: "./data/raw/Przewodnik_po_historii_Polski.pdf"
+  
+  parsers:
+    - "pdfplumber"  # Winner
+    - "pymupdf"     # Fallback
+    - "docling"     # Advanced (optional)
+  
+  metrics:
+    measure_parse_time: true
+    count_pages: true
+    analyze_text_quality: true
+    check_special_chars: true
+  
+# ============================================================
+# CHUNKING BENCHMARK
+# ============================================================
+chunking_benchmark:
+  enabled: true
+  
+  strategies:
+    - name: "sentence"
+      chunk_size: 500
+      overlap: 100
+      
+    - name: "sentence"
+      chunk_size: 1000
+      overlap: 200
+      
+    - name: "fixed"
+      chunk_size: 1000
+      overlap: 200
+      
+    - name: "fixed"
+      chunk_size: 1500
+      overlap: 300
+  
+  metrics:
+    measure_chunk_time: true
+    count_chunks: true
+    analyze_lengths: true
+    check_coherence: true
+  
+# ============================================================
+# REPORTING
+# ============================================================
+reporting:
+  generate_summary: true
+  generate_comparison_tables: true
+  save_raw_outputs: true
+  
+  formats:
+    - "json"
+    - "csv"
+  
+  summary_metrics:
+    - "avg_time"
+    - "success_rate"
+    - "quality_score"
+    - "tokens_per_second"
+  
+  special_reports:
+    - "polish_models_comparison"  # Compare Bielik vs international
+    - "thinking_vs_standard"      # True reasoning vs baseline
+  
+# ============================================================
+# ADVANCED OPTIONS
+# ============================================================
+advanced:
+  parallel_execution: false
+  max_workers: 1
+  
+  auto_download_missing_models: false
+  skip_slow_models: false
+  
+  save_memory_usage: true
+  save_gpu_stats: true
+  
+  notification:
+    enabled: false
+    webhook_url: ""
