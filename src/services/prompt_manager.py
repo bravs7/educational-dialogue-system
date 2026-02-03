@@ -23,6 +23,9 @@ class PromptManager:
         # Load prompts
         self._load_prompts()
 
+        if not self._prompts.get("socratic") or not self._prompts.get("direct"):
+            raise ValueError("Missing required prompt files (socratic/direct)")
+
         logger.info("Initialized PromptManager")
 
     def _load_prompts(self) -> None:

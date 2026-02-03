@@ -132,6 +132,23 @@ class LLMBenchmark:
             print(f"  ❌ Failed to pull {model}: {e}")
             return False
 
+    @staticmethod
+    def _calculate_polish_quality(answer: str) -> float:
+        """
+        Heurystyka jakości języka polskiego.
+
+        - Więcej polskich znaków = lepiej
+        - Obecność angielskich fraz = gorzej
+        """
+        if not answer:
+            return 0.0
+
+        polish_chars = sum(1 for c in answer if c in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
+        english_phrases = sum(1 for phrase in ["The ", "However", "Therefore"] if phrase in answer)
+
+        score = (polish_chars / len(answer)) * 100 - english_phrases * 5
+        return max(0, min(100, score))
+
     def test_model(self, model: str, prompt_data: dict) -> dict:
         """Test a single model with a prompt."""
         # Detect if Polish model
@@ -193,6 +210,7 @@ class LLMBenchmark:
                 "answer_length_chars": answer_length,
                 "contains_expected": contains_expected,
                 "is_polish_model": is_polish_model,
+                "polish_quality_score": round(self._calculate_polish_quality(answer), 2),
             }
 
         except Exception as e:

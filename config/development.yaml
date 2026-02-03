@@ -77,7 +77,7 @@ vector_store:
 # ============================================================
 retrieval:
   top_k: 10  # Rozsądna wartość - nie za dużo, nie za mało
-  similarity_threshold: 0.6  # Umiarkowanie restrykcyjne
+  similarity_threshold: 0.35  # Mniej restrykcyjny próg dla lepszych trafień
   reranking: false
   hybrid_search: false
 
