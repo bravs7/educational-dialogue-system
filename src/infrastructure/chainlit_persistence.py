@@ -167,14 +167,17 @@ class SQLiteDataLayer(cl_data.BaseDataLayer):
 
         if step_type in ["user_message", "assistant_message"]:
             role = "user" if step_type == "user_message" else "assistant"
-            await asyncio.to_thread(
-                self.db.upsert_message,
-                session_id=thread_id,
-                step_id=step_id,
-                role=role,
-                content=content,  # Może być ucięty
-                metadata=step_dict.get("metadata"),
-            )
+            try:
+                await asyncio.to_thread(
+                    self.db.upsert_message,
+                    session_id=thread_id,
+                    step_id=step_id,
+                    role=role,
+                    content=content,  # Może być ucięty
+                    metadata=step_dict.get("metadata"),
+                )
+            except Exception as exc:
+                logger.error(f"Failed to persist step {step_id}: {exc}")
 
     async def save_full_content(self, session_id: str, step_id: str, full_content: str):
         """

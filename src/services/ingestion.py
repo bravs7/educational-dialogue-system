@@ -33,9 +33,15 @@ class IngestionService:
         file_path = Path(file_path)
 
         logger.info(f"Ingesting PDF: {file_path.name}")
+        try:
+            file_size_mb = file_path.stat().st_size / (1024 * 1024)
+            logger.info(f"File size: {file_size_mb:.2f} MB")
+        except OSError as exc:
+            logger.warning(f"Unable to read file size for {file_path.name}: {exc}")
 
         # Parse PDF
         pages_data = self.parser.parse_pdf(file_path)
+        logger.info(f"Parsed {len(pages_data)} pages from {file_path.name}")
 
         if not pages_data:
             logger.warning(f"No content extracted from {file_path.name}")
